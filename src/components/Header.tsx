@@ -1,127 +1,90 @@
-'use client'
+'use client';
 
-import Link from 'next/link'
-import { ShoppingBag, Menu, User, Search } from 'lucide-react'
-import { useCartStore } from '@/store/cartStore'
-import { useState } from 'react'
+import Link from 'next/link';
+import { Search, User, ShoppingBag, Menu, X } from 'lucide-react';
+import { useState } from 'react';
+import { useCartStore } from '@/store/cartStore';
 
 export default function Header() {
-  const itemCount = useCartStore((state) => state.getItemCount())
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const itemCount = useCartStore((s) => s.getItemCount());
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm border-b border-gray-100">
-      <div className="container mx-auto px-4">
+    <header className="sticky top-0 z-50 bg-white border-b border-gray-100 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Логотип */}
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
-              <span className="text-white text-xl font-bold">H</span>
-            </div>
-            <span className="text-xl font-bold text-gray-800 hidden sm:block">
-              HealthyStore
+          {/* Logo */}
+          <Link href="/" className="flex items-center gap-2">
+            <span className="text-2xl font-serif font-bold text-primary-600">
+              BioBalance
             </span>
+            <span className="text-sm text-gray-500 hidden sm:inline">Store</span>
           </Link>
 
-          {/* Навигация - десктоп */}
-          <nav className="hidden md:flex items-center space-x-8">
-            <Link
-              href="/catalog"
-              className="text-gray-600 hover:text-primary-600 transition-colors"
-            >
+          {/* Desktop Nav */}
+          <nav className="hidden md:flex items-center gap-8">
+            <Link href="/catalog" className="text-gray-600 hover:text-primary-600 transition-colors">
               Каталог
             </Link>
-            <Link
-              href="/about"
-              className="text-gray-600 hover:text-primary-600 transition-colors"
-            >
+            <Link href="/#about" className="text-gray-600 hover:text-primary-600 transition-colors">
               О нас
             </Link>
-            <Link
-              href="/blog"
-              className="text-gray-600 hover:text-primary-600 transition-colors"
-            >
+            <Link href="/#blog" className="text-gray-600 hover:text-primary-600 transition-colors">
               Блог
             </Link>
-            <Link
-              href="/contacts"
-              className="text-gray-600 hover:text-primary-600 transition-colors"
-            >
+            <Link href="/#contacts" className="text-gray-600 hover:text-primary-600 transition-colors">
               Контакты
             </Link>
           </nav>
 
-          {/* Иконки действий */}
-          <div className="flex items-center space-x-4">
-            {/* Поиск */}
+          {/* Actions */}
+          <div className="flex items-center gap-4">
             <button className="p-2 text-gray-600 hover:text-primary-600 transition-colors">
-              <Search className="w-5 h-5" />
+              <Search size={20} />
             </button>
-
-            {/* Профиль */}
-            <Link
-              href="/account"
-              className="p-2 text-gray-600 hover:text-primary-600 transition-colors"
-            >
-              <User className="w-5 h-5" />
+            <Link href="/account" className="p-2 text-gray-600 hover:text-primary-600 transition-colors hidden sm:block">
+              <User size={20} />
             </Link>
-
-            {/* Корзина */}
-            <Link href="/cart" className="relative p-2">
-              <ShoppingBag className="w-5 h-5 text-gray-600 hover:text-primary-600 transition-colors" />
+            <Link href="/cart" className="relative p-2 text-gray-600 hover:text-primary-600 transition-colors">
+              <ShoppingBag size={20} />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-primary-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
                   {itemCount}
                 </span>
               )}
             </Link>
-
-            {/* Мобильное меню */}
             <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="md:hidden p-2 text-gray-600"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
-              <Menu className="w-5 h-5" />
+              {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
 
-        {/* Мобильное меню */}
-        {isMenuOpen && (
+        {/* Mobile Menu */}
+        {mobileMenuOpen && (
           <nav className="md:hidden py-4 border-t border-gray-100">
-            <div className="flex flex-col space-y-3">
-              <Link
-                href="/catalog"
-                className="text-gray-600 hover:text-primary-600 transition-colors py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
+            <div className="flex flex-col gap-3">
+              <Link href="/catalog" className="px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                 Каталог
               </Link>
-              <Link
-                href="/about"
-                className="text-gray-600 hover:text-primary-600 transition-colors py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
+              <Link href="/#about" className="px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                 О нас
               </Link>
-              <Link
-                href="/blog"
-                className="text-gray-600 hover:text-primary-600 transition-colors py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
+              <Link href="/#blog" className="px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                 Блог
               </Link>
-              <Link
-                href="/contacts"
-                className="text-gray-600 hover:text-primary-600 transition-colors py-2"
-                onClick={() => setIsMenuOpen(false)}
-              >
+              <Link href="/#contacts" className="px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
                 Контакты
+              </Link>
+              <Link href="/account" className="px-3 py-2 text-gray-600 hover:bg-gray-50 rounded-lg" onClick={() => setMobileMenuOpen(false)}>
+                Личный кабинет
               </Link>
             </div>
           </nav>
         )}
       </div>
     </header>
-  )
+  );
 }

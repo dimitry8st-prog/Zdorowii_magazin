@@ -1,19 +1,25 @@
-import type { Metadata } from 'next'
-import './globals.css'
+import type { Metadata } from 'next';
+import './globals.css';
+import Header from '@/components/Header';
+import Footer from '@/components/Footer';
 
 export const metadata: Metadata = {
-  title: 'HealthyStore — Магазин здоровой пищи',
-  description: 'Органические продукты, БАДы, спортивное питание. Доставка по городу.',
-}
+  title: 'BioBalance Store — Магазин здоровых продуктов',
+  description: 'Интернет-магазин органических и здоровых продуктов с прозрачным составом и доставкой по России',
+};
 
 export default function RootLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: React.ReactNode;
 }) {
   return (
     <html lang="ru">
-      <body>{children}</body>
+      <body className="min-h-screen flex flex-col">
+        <Header />
+        <main className="flex-1">{children}</main>
+        <Footer />
+      </body>
     </html>
-  )
+  );
 }

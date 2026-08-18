@@ -1,190 +1,112 @@
-'use client'
+'use client';
 
-import Link from 'next/link'
-import { Trash2, Plus, Minus, ShoppingBag } from 'lucide-react'
-import { useCartStore } from '@/store/cartStore'
-import { useRouter } from 'next/navigation'
-import { useState } from 'react'
-import KittyMascot from '@/components/KittyMascot'
+import Link from 'next/link';
+import { Minus, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { useCartStore } from '@/store/cartStore';
+
+const FREE_DELIVERY_THRESHOLD = 3000;
+const DELIVERY_COST = 300;
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, getTotal } = useCartStore()
-  const router = useRouter()
-  const total = getTotal()
-  const deliveryCost = total > 3000 ? 0 : 300
-  const [showKitty, setShowKitty] = useState(true)
-  const [kittyMessage, setKittyMessage] = useState('Не забудь оформить заказ! 🐾')
+  const { items, updateQuantity, removeItem, getTotal } = useCartStore();
+  const total = getTotal();
+  const deliveryCost = total >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_COST;
+  const totalWithDelivery = total + deliveryCost;
+  const remaining = FREE_DELIVERY_THRESHOLD - total;
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center max-w-md">
-          <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
-            <ShoppingBag className="w-10 h-10 text-gray-400" />
-          </div>
-          <h1 className="text-2xl font-bold mb-4">Корзина пуста</h1>
-          <p className="text-gray-600 mb-8">
-            Добавьте товары в корзину, чтобы оформить заказ
-          </p>
-          <Link
-            href="/catalog"
-            className="inline-block px-8 py-3 bg-primary-500 text-white rounded-lg font-semibold hover:bg-primary-600 transition-colors"
-          >
-            Перейти в каталог
-          </Link>
-        </div>
+      <div className="max-w-7xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-3xl font-serif font-bold text-gray-800 mb-4">Корзина пуста</h1>
+        <p className="text-gray-500 mb-6">Добавьте товары из каталога</p>
+        <Link href="/catalog" className="btn-primary">
+          Перейти в каталог
+        </Link>
       </div>
-    )
+    );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      {/* Котик-маскот */}
-      <KittyMascot
-        show={showKitty && items.length > 0}
-        message={kittyMessage}
-        onClose={() => setShowKitty(false)}
-      />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <h1 className="text-3xl font-serif font-bold text-gray-800 mb-8">Корзина</h1>
 
-      <div className="container mx-auto px-4">
-        <h1 className="text-3xl font-bold mb-8">Корзина</h1>
-
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Список товаров */}
-          <div className="flex-1">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-              {items.map((item, index) => (
-                <div
-                  key={item.product.id}
-                  className={`p-6 flex flex-col sm:flex-row sm:items-center gap-4 ${
-                    index !== items.length - 1 ? 'border-b border-gray-100' : ''
-                  }`}
-                >
-                  {/* Изображение */}
-                  <div className="w-24 h-24 bg-gray-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <span className="text-3xl">
-                      {item.product.category === 'cereals' && '🌾'}
-                      {item.product.category === 'snacks' && '🥜'}
-                      {item.product.category === 'supplements' && '💊'}
-                      {item.product.category === 'sports' && '💪'}
-                      {item.product.category === 'tea-coffee' && '🍵'}
-                      {item.product.category === 'dried-fruits' && '🍇'}
-                      {item.product.category === 'health-goods' && '📦'}
-                    </span>
-                  </div>
-
-                  {/* Информация */}
-                  <div className="flex-1">
-                    <Link
-                      href={`/product/${item.product.id}`}
-                      className="font-semibold hover:text-primary-600 transition-colors"
-                    >
-                      {item.product.name}
-                    </Link>
-                    <p className="text-sm text-gray-500 mt-1">
-                      {item.product.weight}
-                    </p>
-                    <p className="text-lg font-bold mt-2">
-                      {item.product.price} ₽
-                    </p>
-                  </div>
-
-                  {/* Количество */}
-                  <div className="flex items-center space-x-3">
+      <div className="flex flex-col lg:flex-row gap-8">
+        {/* Товары */}
+        <div className="flex-1 space-y-4">
+          {items.map((item) => (
+            <div key={item.product.id} className="card p-4 flex gap-4">
+              <div className="w-20 h-20 bg-gray-50 rounded-lg flex items-center justify-center text-gray-300 text-2xl font-serif shrink-0">
+                {item.product.name.charAt(0)}
+              </div>
+              <div className="flex-1 min-w-0">
+                <Link href={`/product/${item.product.slug}`} className="font-medium text-gray-800 hover:text-primary-600 line-clamp-1">
+                  {item.product.name}
+                </Link>
+                <p className="text-sm text-gray-500">{item.product.weight}</p>
+                <div className="flex items-center justify-between mt-2">
+                  <div className="flex items-center border border-gray-300 rounded-lg">
                     <button
-                      onClick={() =>
-                        updateQuantity(item.product.id, item.quantity - 1)
-                      }
-                      className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                      onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
+                      className="p-1.5 hover:bg-gray-50"
                     >
-                      <Minus className="w-4 h-4" />
+                      <Minus size={14} />
                     </button>
-                    <span className="w-12 text-center font-semibold">
-                      {item.quantity}
-                    </span>
+                    <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
                     <button
-                      onClick={() =>
-                        updateQuantity(item.product.id, item.quantity + 1)
-                      }
-                      className="w-10 h-10 flex items-center justify-center border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                      onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
+                      className="p-1.5 hover:bg-gray-50"
                     >
-                      <Plus className="w-4 h-4" />
+                      <Plus size={14} />
                     </button>
                   </div>
-
-                  {/* Сумма */}
-                  <div className="text-right">
-                    <p className="text-lg font-bold">
-                      {item.product.price * item.quantity} ₽
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold">{item.product.price * item.quantity} ₽</span>
                     <button
                       onClick={() => removeItem(item.product.id)}
-                      className="mt-2 text-red-500 hover:text-red-600 transition-colors"
+                      className="text-gray-400 hover:text-red-500 transition-colors"
                     >
-                      <Trash2 className="w-5 h-5" />
+                      <Trash2 size={16} />
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Итого */}
-          <div className="lg:w-96">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-24">
-              <h2 className="text-xl font-bold mb-6">Итого</h2>
-
-              <div className="space-y-4 mb-6">
-                <div className="flex justify-between text-gray-600">
-                  <span>Товары ({items.length})</span>
-                  <span>{total} ₽</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                  <span>Доставка</span>
-                  <span>
-                    {deliveryCost === 0 ? (
-                      <span className="text-green-600">Бесплатно</span>
-                    ) : (
-                      `${deliveryCost} ₽`
-                    )}
-                  </span>
-                </div>
-                {total < 3000 && (
-                  <p className="text-sm text-gray-500">
-                    Добавьте ещё{' '}
-                    {3000 - total} ₽ для бесплатной доставки
-                  </p>
-                )}
-                <div className="border-t pt-4 flex justify-between font-bold text-lg">
-                  <span>К оплате</span>
-                  <span>{total + deliveryCost} ₽</span>
-                </div>
               </div>
-
-              <button
-                onClick={() => {
-                  setKittyMessage('Отличный выбор! 😻')
-                  router.push('/checkout')
-                }}
-                onMouseEnter={() => setKittyMessage('Жду у кассы! 🐱')}
-                onMouseLeave={() => setKittyMessage('Не забудь оформить заказ! 🐾')}
-                className="w-full py-4 bg-primary-500 text-white rounded-lg font-semibold hover:bg-primary-600 transition-colors relative"
-              >
-                Оформить заказ
-                {/* Анимация для привлечения внимания */}
-                <span className="absolute top-0 right-0 w-full h-full rounded-lg bg-yellow-400 animate-ping opacity-20" />
-              </button>
-
-              <Link
-                href="/catalog"
-                className="block text-center mt-4 text-primary-600 hover:text-primary-700 transition-colors"
-              >
-                Продолжить покупки
-              </Link>
             </div>
+          ))}
+
+          {remaining > 0 && (
+            <p className="text-sm text-primary-600">
+              Добавьте ещё {remaining} ₽ для бесплатной доставки
+            </p>
+          )}
+        </div>
+
+        {/* Итого */}
+        <div className="lg:w-80">
+          <div className="card p-6 sticky top-20">
+            <h2 className="font-semibold text-gray-800 mb-4">Итого</h2>
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Товары ({items.length})</span>
+                <span>{total} ₽</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">Доставка</span>
+                <span>{deliveryCost === 0 ? 'Бесплатно' : `${deliveryCost} ₽`}</span>
+              </div>
+              <div className="border-t border-gray-200 pt-3 flex justify-between font-semibold text-lg">
+                <span>К оплате</span>
+                <span>{totalWithDelivery} ₽</span>
+              </div>
+            </div>
+            <Link href="/checkout" className="btn-primary w-full mt-6 flex items-center justify-center gap-2">
+              Оформить заказ <ArrowRight size={16} />
+            </Link>
+            <Link href="/catalog" className="block text-center text-sm text-primary-600 mt-3 hover:text-primary-700">
+              Продолжить покупки
+            </Link>
           </div>
         </div>
       </div>
     </div>
-  )
+  );
 }

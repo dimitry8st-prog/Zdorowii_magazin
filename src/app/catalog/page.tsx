@@ -1,246 +1,132 @@
-'use client'
+'use client';
 
-import { useState, useMemo } from 'react'
-import { Filter } from 'lucide-react'
-import ProductCard from '@/components/ProductCard'
-import FilterSidebar from '@/components/FilterSidebar'
-import { products } from '@/data/products'
-import { ProductCategory, FilterState } from '@/types'
-import { PRODUCT_CATEGORIES } from '@/types'
+import { useState, useMemo } from 'react';
+import { products } from '@/data/products';
+import { FilterState } from '@/types';
+import ProductCard from '@/components/ProductCard';
+import FilterSidebar from '@/components/FilterSidebar';
+
+const ITEMS_PER_PAGE = 20;
 
 export default function CatalogPage() {
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
-  const [selectedCategories, setSelectedCategories] = useState<ProductCategory[]>([])
-  const [selectedFeatures, setSelectedFeatures] = useState<string[]>([])
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 5000])
-  const [sortBy, setSortBy] = useState<'popular' | 'price-asc' | 'price-desc' | 'new'>('popular')
+  const [filters, setFilters] = useState<FilterState>({
+    categories: [],
+    features: [],
+    priceRange: { min: 0, max: 10000 },
+    sort: 'popular',
+  });
 
-  const filteredProducts = useMemo(() => {
-    let result = [...products]
+  const [search, setSearch] = useState('');
 
-    // Фильтр по категориям
-    if (selectedCategories.length > 0) {
-      result = result.filter((product) =>
-        selectedCategories.includes(product.category)
-      )
+  const filtered = useMemo(() => {
+    let result = [...products];
+
+    // Поиск
+    if (search) {
+      const q = search.toLowerCase();
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.description.toLowerCase().includes(q) ||
+          p.ingredients.toLowerCase().includes(q)
+      );
     }
 
-    // Фильтр по особенностям
-    if (selectedFeatures.length > 0) {
-      result = result.filter((product) =>
-        selectedFeatures.every((feature) =>
-          product.certifications.includes(feature)
+    // Категории
+    if (filters.categories.length > 0) {
+      result = result.filter((p) => filters.categories.includes(p.category));
+    }
+
+    // Особенности (сертификаты)
+    if (filters.features.length > 0) {
+      result = result.filter((p) =>
+        filters.features.some((f) =>
+          p.certifications.some((c) => c.toLowerCase().includes(f.toLowerCase()))
         )
-      )
+      );
     }
 
-    // Фильтр по цене
+    // Цена
     result = result.filter(
-      (product) => product.price >= priceRange[0] && product.price <= priceRange[1]
-    )
+      (p) => p.price >= filters.priceRange.min && p.price <= filters.priceRange.max
+    );
 
     // Сортировка
-    switch (sortBy) {
-      case 'price-asc':
-        result.sort((a, b) => a.price - b.price)
-        break
-      case 'price-desc':
-        result.sort((a, b) => b.price - a.price)
-        break
-      case 'new':
-        result.sort((a, b) => parseInt(b.id) - parseInt(a.id))
-        break
+    switch (filters.sort) {
+      case 'price_asc':
+        result.sort((a, b) => a.price - b.price);
+        break;
+      case 'price_desc':
+        result.sort((a, b) => b.price - a.price);
+        break;
+      case 'newest':
+        result.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
+        break;
       case 'popular':
       default:
-        result.sort((a, b) => b.reviewsCount - a.reviewsCount)
-        break
+        result.sort((a, b) => b.reviewCount - a.reviewCount);
     }
 
-    return result
-  }, [selectedCategories, selectedFeatures, priceRange, sortBy])
-
-  const handleCategoryChange = (category: ProductCategory) => {
-    setSelectedCategories((prev) =>
-      prev.includes(category)
-        ? prev.filter((c) => c !== category)
-        : [...prev, category]
-    )
-  }
-
-  const handleFeatureChange = (feature: string) => {
-    setSelectedFeatures((prev) =>
-      prev.includes(feature)
-        ? prev.filter((f) => f !== feature)
-        : [...prev, feature]
-    )
-  }
-
-  const handleReset = () => {
-    setSelectedCategories([])
-    setSelectedFeatures([])
-    setPriceRange([0, 5000])
-  }
+    return result;
+  }, [filters, search]);
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Заголовок */}
-      <div className="bg-white border-b border-gray-100 py-8">
-        <div className="container mx-auto px-4">
-          <h1 className="text-3xl font-bold">Каталог товаров</h1>
-          <p className="text-gray-600 mt-2">
-            Найдено товаров: {filteredProducts.length}
-          </p>
-        </div>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <h1 className="text-3xl font-serif font-bold text-gray-800 mb-2">Каталог товаров</h1>
+      <p className="text-gray-500 mb-6">Найдено: {filtered.length}</p>
+
+      {/* Поиск и сортировка */}
+      <div className="flex flex-col sm:flex-row gap-4 mb-6">
+        <input
+          type="text"
+          placeholder="Поиск по названию и составу..."
+          className="input-field flex-1"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select
+          className="input-field w-full sm:w-48"
+          value={filters.sort}
+          onChange={(e) => setFilters({ ...filters, sort: e.target.value as FilterState['sort'] })}
+        >
+          <option value="popular">По популярности</option>
+          <option value="price_asc">Цена: по возрастанию</option>
+          <option value="price_desc">Цена: по убыванию</option>
+          <option value="newest">Сначала новинки</option>
+        </select>
       </div>
 
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Сайдбар фильтров */}
-          <aside className="lg:w-64 flex-shrink-0">
-            <div className="sticky top-24">
+      <div className="flex flex-col lg:flex-row gap-8">
+        <FilterSidebar filters={filters} onChange={setFilters} />
+
+        <div className="flex-1">
+          {filtered.length === 0 ? (
+            <div className="text-center py-16">
+              <p className="text-gray-500 text-lg">Товары не найдены</p>
               <button
-                onClick={() => setIsFilterOpen(true)}
-                className="lg:hidden w-full mb-4 py-3 bg-primary-500 text-white rounded-lg font-semibold flex items-center justify-center"
+                onClick={() => {
+                  setFilters({
+                    categories: [],
+                    features: [],
+                    priceRange: { min: 0, max: 10000 },
+                    sort: 'popular',
+                  });
+                  setSearch('');
+                }}
+                className="mt-4 text-primary-600 hover:text-primary-700"
               >
-                <Filter className="w-5 h-5 mr-2" />
-                Фильтры
+                Сбросить фильтры
               </button>
-
-              <div className="hidden lg:block bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <h2 className="font-semibold mb-6">Фильтры</h2>
-
-                {/* Категории */}
-                <div className="mb-6">
-                  <h3 className="font-medium mb-3">Категория</h3>
-                  <div className="space-y-2">
-                    {Object.entries(PRODUCT_CATEGORIES).map(([key, label]) => (
-                      <label key={key} className="flex items-center space-x-2 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={selectedCategories.includes(key as ProductCategory)}
-                          onChange={() => handleCategoryChange(key as ProductCategory)}
-                          className="rounded border-gray-300 text-primary-500 focus:ring-primary-500"
-                        />
-                        <span className="text-sm">{label}</span>
-                      </label>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Особенности */}
-                <div className="mb-6">
-                  <h3 className="font-medium mb-3">Особенности</h3>
-                  <div className="flex flex-wrap gap-2">
-                    {['vegan', 'gluten-free', 'organic', 'no-gmo'].map((feature) => (
-                      <button
-                        key={feature}
-                        onClick={() => handleFeatureChange(feature)}
-                        className={`px-3 py-1.5 rounded-full text-sm transition-colors ${
-                          selectedFeatures.includes(feature)
-                            ? 'bg-primary-500 text-white'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
-                      >
-                        {feature === 'vegan' && 'Веган'}
-                        {feature === 'gluten-free' && 'Без глютена'}
-                        {feature === 'organic' && 'Organic'}
-                        {feature === 'no-gmo' && 'Без ГМО'}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Цена */}
-                <div className="mb-6">
-                  <h3 className="font-medium mb-3">Цена</h3>
-                  <div className="flex items-center space-x-2">
-                    <input
-                      type="number"
-                      value={priceRange[0]}
-                      onChange={(e) => setPriceRange([Number(e.target.value), priceRange[1]])}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      placeholder="От"
-                    />
-                    <span>-</span>
-                    <input
-                      type="number"
-                      value={priceRange[1]}
-                      onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm"
-                      placeholder="До"
-                    />
-                  </div>
-                </div>
-
-                {/* Сброс */}
-                <button
-                  onClick={handleReset}
-                  className="w-full py-2 border border-gray-300 rounded-lg text-sm hover:bg-gray-50 transition-colors"
-                >
-                  Сбросить фильтры
-                </button>
-              </div>
             </div>
-          </aside>
-
-          {/* Список товаров */}
-          <main className="flex-1">
-            {/* Сортировка */}
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
-              <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-600">Сортировать:</span>
-                <select
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
-                  className="px-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
-                >
-                  <option value="popular">По популярности</option>
-                  <option value="price-asc">Сначала дешевле</option>
-                  <option value="price-desc">Сначала дороже</option>
-                  <option value="new">Новинки</option>
-                </select>
-              </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {filtered.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
             </div>
-
-            {/* Сетка товаров */}
-            {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            ) : (
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-12 text-center">
-                <p className="text-gray-600 text-lg">
-                  Товары не найдены
-                </p>
-                <p className="text-gray-500 mt-2">
-                  Попробуйте изменить параметры фильтрации
-                </p>
-                <button
-                  onClick={handleReset}
-                  className="mt-4 px-6 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
-                >
-                  Сбросить фильтры
-                </button>
-              </div>
-            )}
-          </main>
+          )}
         </div>
       </div>
-
-      {/* Мобильный фильтр */}
-      <FilterSidebar
-        isOpen={isFilterOpen}
-        onClose={() => setIsFilterOpen(false)}
-        selectedCategories={selectedCategories}
-        onCategoryChange={handleCategoryChange}
-        selectedFeatures={selectedFeatures}
-        onFeatureChange={handleFeatureChange}
-        priceRange={priceRange}
-        onPriceRangeChange={setPriceRange}
-        onReset={handleReset}
-      />
     </div>
-  )
+  );
 }

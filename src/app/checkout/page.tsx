@@ -1,405 +1,201 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import { useCartStore } from '@/store/cartStore'
-import { Check, Truck, Store } from 'lucide-react'
-import KittyMascot from '@/components/KittyMascot'
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ChevronRight } from 'lucide-react';
+import { useCartStore } from '@/store/cartStore';
+
+type FormData = {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
+  city: string;
+  deliveryMethod: 'courier' | 'pickup';
+  paymentMethod: 'card' | 'cash';
+  comment: string;
+};
+
+const DELIVERY_COST = 300;
 
 export default function CheckoutPage() {
-  const { items, getTotal, clearCart } = useCartStore()
-  const router = useRouter()
-  const total = getTotal()
-  const deliveryCost = total > 3000 ? 0 : 300
-  const [showKitty, setShowKitty] = useState(true)
-  const [kittyMessage, setKittyMessage] = useState('Заполни все поля, пожалуйста! 🐾')
+  const router = useRouter();
+  const { items, getTotal, clearCart } = useCartStore();
+  const total = getTotal();
+  const deliveryCost = items.length > 0 ? DELIVERY_COST : 0;
 
-  const [formData, setFormData] = useState({
+  const [form, setForm] = useState<FormData>({
     name: '',
     phone: '',
     email: '',
     address: '',
-    city: 'Москва',
-    deliveryMethod: 'courier' as 'courier' | 'pickup',
-    paymentMethod: 'card' as 'card' | 'cash',
+    city: '',
+    deliveryMethod: 'courier',
+    paymentMethod: 'card',
     comment: '',
-  })
+  });
 
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
 
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {}
-
-    if (!formData.name.trim()) {
-      newErrors.name = 'Введите имя'
+  const validate = (): boolean => {
+    const e: Partial<Record<keyof FormData, string>> = {};
+    if (!form.name.trim()) e.name = 'Обязательное поле';
+    if (!form.phone.trim()) e.phone = 'Обязательное поле';
+    if (!/^\+7\s?\(?\d{3}\)?\s?\d{3}-?\d{2}-?\d{2}$/.test(form.phone.replace(/\s/g, ''))) {
+      e.phone = 'Формат: +7 (999) 123-45-67';
     }
+    if (!form.email.trim()) e.email = 'Обязательное поле';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) e.email = 'Некорректный email';
+    if (form.deliveryMethod === 'courier' && !form.address.trim()) e.address = 'Обязательное поле для курьера';
+    if (!form.city.trim()) e.city = 'Обязательное поле';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
 
-    if (!formData.phone.trim()) {
-      newErrors.phone = 'Введите телефон'
-    } else if (!/^[\d\+\-\(\)\s]{10,}$/.test(formData.phone)) {
-      newErrors.phone = 'Введите корректный номер телефона'
-    }
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!validate()) return;
+    // Mock: создаём заказ
+    clearCart();
+    router.push('/checkout/success');
+  };
 
-    if (!formData.email.trim()) {
-      newErrors.email = 'Введите email'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
-      newErrors.email = 'Введите корректный email'
-    }
+  const update = (field: keyof FormData, value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
+  };
 
-    if (formData.deliveryMethod === 'courier' && !formData.address.trim()) {
-      newErrors.address = 'Введите адрес доставки'
-    }
-
-    setErrors(newErrors)
-    return Object.keys(newErrors).length === 0
-  }
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-
-    if (!validateForm()) return
-
-    setIsSubmitting(true)
-
-    // Имитация отправки заказа
-    await new Promise((resolve) => setTimeout(resolve, 1500))
-
-    // Здесь должна быть отправка данных на сервер
-    console.log('Заказ:', {
-      items,
-      customer: formData,
-      total: total + deliveryCost,
-    })
-
-    // Очистка корзины и переход на страницу успеха
-    clearCart()
-    setIsSubmitting(false)
-    router.push('/checkout/success')
-  }
-
-  const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: '' }))
-    }
+  if (items.length === 0) {
+    return (
+      <div className="max-w-7xl mx-auto px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold text-gray-800 mb-4">Корзина пуста</h1>
+        <Link href="/catalog" className="text-primary-600 hover:text-primary-700">
+          Вернуться в каталог
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      {/* Котик-маскот */}
-      <KittyMascot
-        show={showKitty}
-        message={kittyMessage}
-        onClose={() => setShowKitty(false)}
-      />
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <nav className="flex items-center gap-2 text-sm text-gray-500 mb-6">
+        <Link href="/" className="hover:text-primary-600">Главная</Link>
+        <ChevronRight size={14} />
+        <Link href="/cart" className="hover:text-primary-600">Корзина</Link>
+        <ChevronRight size={14} />
+        <span className="text-gray-800">Оформление заказа</span>
+      </nav>
 
-      <div className="container mx-auto px-4 max-w-4xl">
-        <h1 className="text-3xl font-bold mb-8">Оформление заказа</h1>
+      <h1 className="text-3xl font-serif font-bold text-gray-800 mb-8">Оформление заказа</h1>
 
-        <form onSubmit={handleSubmit}>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Форма */}
-            <div className="lg:col-span-2 space-y-6">
-              {/* Контактные данные */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <h2 className="text-xl font-bold mb-6">Контактные данные</h2>
-
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Имя *
-                    </label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleInputChange}
-                      className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                        errors.name ? 'border-red-500' : 'border-gray-300'
-                      }`}
-                      placeholder="Иван Иванов"
-                    />
-                    {errors.name && (
-                      <p className="text-red-500 text-sm mt-1">{errors.name}</p>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Телефон *
-                      </label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleInputChange}
-                        className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                          errors.phone ? 'border-red-500' : 'border-gray-300'
-                        }`}
-                        placeholder="+7 (999) 123-45-67"
-                      />
-                      {errors.phone && (
-                        <p className="text-red-500 text-sm mt-1">
-                          {errors.phone}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-medium mb-2">
-                        Email *
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleInputChange}
-                        className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                          errors.email ? 'border-red-500' : 'border-gray-300'
-                        }`}
-                        placeholder="ivan@example.com"
-                      />
-                      {errors.email && (
-                        <p className="text-red-500 text-sm mt-1">
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+      <form onSubmit={handleSubmit} className="flex flex-col lg:flex-row gap-8">
+        {/* Форма */}
+        <div className="flex-1 space-y-8">
+          {/* Контактные данные */}
+          <div>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Контактные данные</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">Имя *</label>
+                <input className="input-field" value={form.name} onChange={(e) => update('name', e.target.value)} />
+                {errors.name && <p className="text-red-500 text-xs mt-1">{errors.name}</p>}
               </div>
-
-              {/* Доставка */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <h2 className="text-xl font-bold mb-6">Доставка</h2>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-                  <label
-                    className={`border-2 rounded-xl p-4 cursor-pointer transition-colors ${
-                      formData.deliveryMethod === 'courier'
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                    onMouseEnter={() => setKittyMessage('Курьер привезёт быстрее! 🚚')}
-                    onMouseLeave={() => setKittyMessage('Заполни все поля, пожалуйста! 🐾')}
-                  >
-                    <input
-                      type="radio"
-                      name="deliveryMethod"
-                      value="courier"
-                      checked={formData.deliveryMethod === 'courier'}
-                      onChange={handleInputChange}
-                      className="hidden"
-                    />
-                    <Truck className="w-8 h-8 text-primary-500 mb-2" />
-                    <div className="font-semibold">Курьером</div>
-                    <div className="text-sm text-gray-600">
-                      {deliveryCost === 0 ? 'Бесплатно' : `${deliveryCost} ₽`}
-                    </div>
-                  </label>
-
-                  <label
-                    className={`border-2 rounded-xl p-4 cursor-pointer transition-colors ${
-                      formData.deliveryMethod === 'pickup'
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                    onMouseEnter={() => setKittyMessage('Самовывоз - экономия! 💰')}
-                    onMouseLeave={() => setKittyMessage('Заполни все поля, пожалуйста! 🐾')}
-                  >
-                    <input
-                      type="radio"
-                      name="deliveryMethod"
-                      value="pickup"
-                      checked={formData.deliveryMethod === 'pickup'}
-                      onChange={handleInputChange}
-                      className="hidden"
-                    />
-                    <Store className="w-8 h-8 text-primary-500 mb-2" />
-                    <div className="font-semibold">Самовывоз</div>
-                    <div className="text-sm text-gray-600">Бесплатно</div>
-                  </label>
-                </div>
-
-                {formData.deliveryMethod === 'courier' && (
-                  <div>
-                    <label className="block text-sm font-medium mb-2">
-                      Адрес доставки *
-                    </label>
-                    <input
-                      type="text"
-                      name="address"
-                      value={formData.address}
-                      onChange={handleInputChange}
-                      className={`w-full px-4 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 ${
-                        errors.address ? 'border-red-500' : 'border-gray-300'
-                      }`}
-                      placeholder="Улица, дом, квартира"
-                    />
-                    {errors.address && (
-                      <p className="text-red-500 text-sm mt-1">
-                        {errors.address}
-                      </p>
-                    )}
-                  </div>
-                )}
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">Телефон *</label>
+                <input className="input-field" placeholder="+7 (999) 123-45-67" value={form.phone} onChange={(e) => update('phone', e.target.value)} />
+                {errors.phone && <p className="text-red-500 text-xs mt-1">{errors.phone}</p>}
               </div>
-
-              {/* Оплата */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <h2 className="text-xl font-bold mb-6">Оплата</h2>
-
-                <div className="space-y-4">
-                  <label
-                    className={`flex items-center p-4 border-2 rounded-xl cursor-pointer transition-colors ${
-                      formData.paymentMethod === 'card'
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="card"
-                      checked={formData.paymentMethod === 'card'}
-                      onChange={handleInputChange}
-                      className="hidden"
-                    />
-                    <div className="flex-1">
-                      <div className="font-semibold">Картой онлайн</div>
-                      <div className="text-sm text-gray-600">
-                        Безопасная оплата картой на сайте
-                      </div>
-                    </div>
-                    <Check
-                      className={`w-5 h-5 ${
-                        formData.paymentMethod === 'card'
-                          ? 'text-primary-500'
-                          : 'text-gray-300'
-                      }`}
-                    />
-                  </label>
-
-                  <label
-                    className={`flex items-center p-4 border-2 rounded-xl cursor-pointer transition-colors ${
-                      formData.paymentMethod === 'cash'
-                        ? 'border-primary-500 bg-primary-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="paymentMethod"
-                      value="cash"
-                      checked={formData.paymentMethod === 'cash'}
-                      onChange={handleInputChange}
-                      className="hidden"
-                    />
-                    <div className="flex-1">
-                      <div className="font-semibold">При получении</div>
-                      <div className="text-sm text-gray-600">
-                        Наличными или картой курьеру
-                      </div>
-                    </div>
-                    <Check
-                      className={`w-5 h-5 ${
-                        formData.paymentMethod === 'cash'
-                          ? 'text-primary-500'
-                          : 'text-gray-300'
-                      }`}
-                    />
-                  </label>
-                </div>
-              </div>
-
-              {/* Комментарий */}
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-                <h2 className="text-xl font-bold mb-4">Комментарий к заказу</h2>
-                <textarea
-                  name="comment"
-                  value={formData.comment}
-                  onChange={handleInputChange}
-                  rows={4}
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  placeholder="Укажите особые пожелания..."
-                />
-              </div>
-            </div>
-
-            {/* Итого */}
-            <div className="lg:col-span-1">
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 sticky top-24">
-                <h2 className="text-xl font-bold mb-6">Ваш заказ</h2>
-
-                <div className="space-y-4 mb-6 max-h-64 overflow-y-auto">
-                  {items.map((item) => (
-                    <div key={item.product.id} className="flex justify-between text-sm">
-                      <span className="text-gray-600">
-                        {item.product.name} × {item.quantity}
-                      </span>
-                      <span className="font-medium">
-                        {item.product.price * item.quantity} ₽
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="border-t pt-4 space-y-3">
-                  <div className="flex justify-between text-gray-600">
-                    <span>Товары</span>
-                    <span>{total} ₽</span>
-                  </div>
-                  <div className="flex justify-between text-gray-600">
-                    <span>Доставка</span>
-                    <span>
-                      {deliveryCost === 0 ? (
-                        <span className="text-green-600">Бесплатно</span>
-                      ) : (
-                        `${deliveryCost} ₽`
-                      )}
-                    </span>
-                  </div>
-                  <div className="border-t pt-3 flex justify-between font-bold text-lg">
-                    <span>К оплате</span>
-                    <span>{total + deliveryCost} ₽</span>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  onClick={() => setKittyMessage('Спасибо за заказ! 😻')}
-                  onMouseEnter={() => setKittyMessage('Жду с нетерпением! 🐱')}
-                  onMouseLeave={() => setKittyMessage('Заполни все поля, пожалуйста! 🐾')}
-                  className="w-full mt-6 py-4 bg-primary-500 text-white rounded-lg font-semibold hover:bg-primary-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed relative"
-                >
-                  {isSubmitting ? 'Обработка...' : 'Подтвердить заказ'}
-                  {/* Анимация для привлечения внимания */}
-                  {!isSubmitting && (
-                    <span className="absolute top-0 right-0 w-full h-full rounded-lg bg-yellow-400 animate-ping opacity-20" />
-                  )}
-                </button>
-
-                <p className="text-xs text-gray-500 text-center mt-4">
-                  Нажимая кнопку, вы соглашаетесь с{' '}
-                  <a href="/terms" className="text-primary-600 hover:underline">
-                    офертой
-                  </a>{' '}
-                  и{' '}
-                  <a href="/privacy" className="text-primary-600 hover:underline">
-                    политикой конфиденциальности
-                  </a>
-                </p>
+              <div className="sm:col-span-2">
+                <label className="block text-sm text-gray-600 mb-1">Email *</label>
+                <input className="input-field" type="email" value={form.email} onChange={(e) => update('email', e.target.value)} />
+                {errors.email && <p className="text-red-500 text-xs mt-1">{errors.email}</p>}
               </div>
             </div>
           </div>
-        </form>
-      </div>
+
+          {/* Доставка */}
+          <div>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Доставка</h2>
+            <div className="flex gap-4 mb-4">
+              {[
+                { value: 'courier', label: '🚚 Курьер', price: '300 ₽' },
+                { value: 'pickup', label: '🏪 Самовывоз', price: 'Бесплатно' },
+              ].map((opt) => (
+                <label key={opt.value} className={`flex-1 card p-4 cursor-pointer border-2 transition-colors ${form.deliveryMethod === opt.value ? 'border-primary-500' : 'border-transparent'}`}>
+                  <input type="radio" name="delivery" value={opt.value} className="sr-only" checked={form.deliveryMethod === opt.value} onChange={(e) => update('deliveryMethod', e.target.value)} />
+                  <span className="font-medium">{opt.label}</span>
+                  <span className="block text-sm text-gray-500">{opt.price}</span>
+                </label>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm text-gray-600 mb-1">Город *</label>
+                <input className="input-field" value={form.city} onChange={(e) => update('city', e.target.value)} />
+                {errors.city && <p className="text-red-500 text-xs mt-1">{errors.city}</p>}
+              </div>
+              {form.deliveryMethod === 'courier' && (
+                <div className="sm:col-span-2">
+                  <label className="block text-sm text-gray-600 mb-1">Адрес доставки *</label>
+                  <input className="input-field" value={form.address} onChange={(e) => update('address', e.target.value)} />
+                  {errors.address && <p className="text-red-500 text-xs mt-1">{errors.address}</p>}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Оплата */}
+          <div>
+            <h2 className="text-lg font-semibold text-gray-800 mb-4">Оплата</h2>
+            <div className="flex gap-4">
+              {[
+                { value: 'card', label: '💳 Карта онлайн' },
+                { value: 'cash', label: '💵 При получении' },
+              ].map((opt) => (
+                <label key={opt.value} className={`flex-1 card p-4 cursor-pointer border-2 transition-colors ${form.paymentMethod === opt.value ? 'border-primary-500' : 'border-transparent'}`}>
+                  <input type="radio" name="payment" value={opt.value} className="sr-only" checked={form.paymentMethod === opt.value} onChange={(e) => update('paymentMethod', e.target.value)} />
+                  <span className="font-medium">{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Комментарий */}
+          <div>
+            <label className="block text-sm text-gray-600 mb-1">Комментарий</label>
+            <textarea className="input-field" rows={3} value={form.comment} onChange={(e) => update('comment', e.target.value)} />
+          </div>
+        </div>
+
+        {/* Ваш заказ */}
+        <div className="lg:w-80">
+          <div className="card p-6 sticky top-20">
+            <h2 className="font-semibold text-gray-800 mb-4">Ваш заказ</h2>
+            <div className="space-y-3 mb-4">
+              {items.map((item) => (
+                <div key={item.product.id} className="flex justify-between text-sm">
+                  <span className="text-gray-600">{item.product.name} × {item.quantity}</span>
+                  <span>{item.product.price * item.quantity} ₽</span>
+                </div>
+              ))}
+            </div>
+            <div className="border-t border-gray-200 pt-3 space-y-2 text-sm">
+              <div className="flex justify-between">
+                <span className="text-gray-500">Доставка</span>
+                <span>{deliveryCost} ₽</span>
+              </div>
+              <div className="flex justify-between font-semibold text-lg pt-2 border-t border-gray-200">
+                <span>К оплате</span>
+                <span>{total + deliveryCost} ₽</span>
+              </div>
+            </div>
+            <button type="submit" className="btn-primary w-full mt-6">
+              Подтвердить заказ
+            </button>
+          </div>
+        </div>
+      </form>
     </div>
-  )
+  );
 }
