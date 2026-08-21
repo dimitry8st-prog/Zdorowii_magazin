@@ -6,7 +6,7 @@
 
 @layer base {
   body {
-    @apply font-sans text-gray-800 antialiased;
+    @apply font-sans text-gray-800 antialiased bg-[#f7f9fc];
   }
   h1, h2, h3, h4 {
     @apply font-serif font-bold;
@@ -26,7 +26,7 @@
            focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
   }
   .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden;
+    @apply bg-white rounded-2xl shadow-sm border border-primary-100/70 overflow-hidden;
   }
   .input-field {
     @apply w-full px-4 py-3 border border-gray-300 rounded-lg
