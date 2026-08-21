@@ -7,25 +7,33 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "video:studio": "remotion studio video/index.ts",
+    "video:render:wide": "remotion render video/index.ts GlutenFreeAdWide output/biobalance-gluten-free-wide.mp4 --codec=h264",
+    "video:render:vertical": "remotion render video/index.ts GlutenFreeAdVertical output/biobalance-gluten-free-vertical.mp4 --codec=h264",
+    "video:still": "remotion still video/index.ts GlutenFreeAdWide output/biobalance-video-cover.png --frame=780",
+    "video:voice": "node video/generate-voice.mjs"
   },
   "dependencies": {
+    "@remotion/cli": "4.0.515",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.460.0",
     "next": "14.2.21",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "zustand": "^5.0.0",
-    "lucide-react": "^0.460.0",
-    "clsx": "^2.1.1"
+    "remotion": "4.0.515",
+    "zustand": "^5.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
-    "typescript": "^5.7.2",
-    "tailwindcss": "^3.4.16",
-    "postcss": "^8.4.49",
     "autoprefixer": "^10.4.20",
     "eslint": "^8.57.0",
-    "eslint-config-next": "14.2.21"
+    "eslint-config-next": "14.2.21",
+    "espeak-ng": "1.0.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "^3.4.16",
+    "typescript": "^5.7.2"
   }
 }

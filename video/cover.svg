@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123B6D"/>
+      <stop offset="1" stop-color="#1F5B94"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#0B294D" flood-opacity=".25"/>
+    </filter>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <circle cx="1700" cy="120" r="360" fill="#F47C20" opacity=".12"/>
+  <circle cx="1550" cy="960" r="280" fill="#2E9B63" opacity=".16"/>
+  <text x="150" y="215" fill="#FFD2AE" font-family="Arial, sans-serif" font-size="32" font-weight="700" letter-spacing="4">СКИДКА 15%  •  HEALTHY15</text>
+  <text x="150" y="390" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="104" font-weight="700">Без глютена.</text>
+  <text x="150" y="510" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="90" font-weight="700">С понятным составом.</text>
+  <text x="150" y="610" fill="#D9E9F7" font-family="Arial, sans-serif" font-size="44">BioBalance Store</text>
+  <g filter="url(#shadow)">
+    <rect x="150" y="710" width="660" height="108" rx="22" fill="#F47C20"/>
+    <text x="480" y="779" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="34" font-weight="700">Найти безглютеновые продукты</text>
+  </g>
+  <g transform="translate(1290 410)">
+    <circle cx="190" cy="190" r="190" fill="#FFFFFF" opacity=".98"/>
+    <circle cx="190" cy="190" r="150" fill="#E7F5EE"/>
+    <path d="M105 190l55 55 120-130" fill="none" stroke="#2E9B63" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="190" y="440" text-anchor="middle" fill="#FFFFFF" font-family="Arial, sans-serif" font-size="30" font-weight="700">ОСОЗНАННЫЙ ВЫБОР</text>
+  </g>
+</svg>
