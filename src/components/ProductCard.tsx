@@ -32,12 +32,13 @@ export default function ProductCard({ product }: ProductCardProps) {
           )}
           <button
             onClick={(e) => { e.preventDefault(); toggle(product.id); }}
+            aria-label={isFav ? 'Удалить из избранного' : 'Добавить в избранное'}
             className="absolute top-2 right-2 p-1.5 bg-white/80 rounded-full hover:bg-white transition-colors"
           >
             <Heart size={16} className={isFav ? 'fill-red-500 text-red-500' : 'text-gray-400'} />
           </button>
           {product.isNew && (
-            <span className="absolute top-2 right-2 bg-primary-500 text-white text-xs px-2 py-1 rounded-full">
+            <span className="absolute top-11 right-2 bg-primary-700 text-white text-xs px-2 py-1 rounded-full">
               Новинка
             </span>
           )}
@@ -76,7 +77,8 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
           <button
             onClick={() => addItem(product)}
-            className="p-2 bg-accent-50 text-accent-600 rounded-lg hover:bg-accent-100 transition-colors"
+            aria-label={`Добавить ${product.name} в корзину`}
+            className="p-2 bg-accent-500 text-white rounded-lg hover:bg-accent-600 transition-colors"
           >
             <ShoppingCart size={18} />
           </button>
