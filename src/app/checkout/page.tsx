@@ -21,7 +21,9 @@ const DELIVERY_COST = 300;
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, getTotal, clearCart } = useCartStore();
+  const { items, getSubtotal, getDiscount, getTotal, clearCart, promo } = useCartStore();
+  const subtotal = getSubtotal();
+  const discount = getDiscount();
   const total = getTotal();
   const deliveryCost = items.length > 0 ? DELIVERY_COST : 0;
 
@@ -37,6 +39,8 @@ export default function CheckoutPage() {
   });
 
   const [errors, setErrors] = useState<Partial<Record<keyof FormData, string>>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const validate = (): boolean => {
     const e: Partial<Record<keyof FormData, string>> = {};
@@ -53,12 +57,39 @@ export default function CheckoutPage() {
     return Object.keys(e).length === 0;
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
-    // Mock: создаём заказ
-    clearCart();
-    router.push('/checkout/success');
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map((item) => ({ productId: item.product.id, quantity: item.quantity })),
+          customer: { name: form.name, phone: form.phone, email: form.email, address: form.address, city: form.city },
+          deliveryMethod: form.deliveryMethod,
+          paymentMethod: form.paymentMethod,
+          comment: form.comment || undefined,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setSubmitError(data.message || 'Ошибка при создании заказа');
+        return;
+      }
+
+      clearCart();
+      router.push(`/checkout/success?orderId=${data.id}`);
+    } catch {
+      setSubmitError('Ошибка сети. Попробуйте ещё раз.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const update = (field: keyof FormData, value: string) => {
@@ -182,6 +213,16 @@ export default function CheckoutPage() {
             </div>
             <div className="border-t border-gray-200 pt-3 space-y-2 text-sm">
               <div className="flex justify-between">
+                <span className="text-gray-500">Товары</span>
+                <span>{subtotal} ₽</span>
+              </div>
+              {promo && (
+                <div className="flex justify-between text-secondary-600">
+                  <span>{promo.label}</span>
+                  <span>-{discount} ₽</span>
+                </div>
+              )}
+              <div className="flex justify-between">
                 <span className="text-gray-500">Доставка</span>
                 <span>{deliveryCost} ₽</span>
               </div>
@@ -190,9 +231,10 @@ export default function CheckoutPage() {
                 <span>{total + deliveryCost} ₽</span>
               </div>
             </div>
-            <button type="submit" className="btn-primary w-full mt-6">
-              Подтвердить заказ
+            <button type="submit" className="btn-primary w-full mt-6" disabled={isSubmitting}>
+              {isSubmitting ? 'Оформление...' : 'Подтвердить заказ'}
             </button>
+            {submitError && <p className="text-red-500 text-sm mt-2 text-center">{submitError}</p>}
           </div>
         </div>
       </form>

@@ -48,7 +48,7 @@ export default function Header() {
             <Link href="/cart" className="relative p-2 text-gray-600 hover:text-primary-600 transition-colors">
               <ShoppingBag size={20} />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
+                <span className="absolute -top-1 -right-1 bg-accent-500 text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">
                   {itemCount}
                 </span>
               )}

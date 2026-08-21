@@ -1,7 +1,13 @@
 import Link from 'next/link';
 import { CheckCircle } from 'lucide-react';
 
-export default function CheckoutSuccessPage() {
+export default function CheckoutSuccessPage({
+  searchParams,
+}: {
+  searchParams: { orderId?: string };
+}) {
+  const orderId = searchParams.orderId || 'N/A';
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-16 text-center">
       <CheckCircle size={64} className="text-primary-500 mx-auto mb-6" />
@@ -9,7 +15,7 @@ export default function CheckoutSuccessPage() {
         Заказ оформлен!
       </h1>
       <p className="text-gray-500 mb-2">
-        Номер заказа: <strong>#BB-{Math.floor(Math.random() * 90000 + 10000)}</strong>
+        Номер заказа: <strong>#{orderId}</strong>
       </p>
       <p className="text-gray-500 mb-8">
         Мы отправим подтверждение на ваш email и SMS с номером заказа.

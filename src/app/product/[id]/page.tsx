@@ -3,16 +3,21 @@
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
-import { ShoppingCart, Minus, Plus, ChevronRight } from 'lucide-react';
+import { ShoppingCart, Minus, Plus, ChevronRight, Heart } from 'lucide-react';
 import { products } from '@/data/products';
 import { useCartStore } from '@/store/cartStore';
+import { useFavoritesStore } from '@/store/favoritesStore';
+import { getCategoryStyle } from '@/lib/categoryEmoji';
+import ReviewList from '@/components/ReviewList';
+import ProductCard from '@/components/ProductCard';
 
-type Tab = 'description' | 'nutrition' | 'storage';
+type Tab = 'description' | 'nutrition' | 'storage' | 'reviews';
 
 export default function ProductPage() {
   const params = useParams();
   const product = products.find((p) => p.slug === params.id || p.id === params.id);
   const addItem = useCartStore((s) => s.addItem);
+  const { toggle, has } = useFavoritesStore();
   const [quantity, setQuantity] = useState(1);
   const [activeTab, setActiveTab] = useState<Tab>('description');
 
@@ -44,8 +49,10 @@ export default function ProductPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
         {/* Фото */}
-        <div className="aspect-square bg-gray-50 rounded-xl flex items-center justify-center text-gray-300 text-8xl font-serif">
-          {product.name.charAt(0)}
+        <div className={`aspect-square rounded-xl overflow-hidden bg-gradient-to-br ${getCategoryStyle(product.category).bg} flex items-center justify-center`}>
+          <span className="text-[8rem] drop-shadow-lg select-none">
+            {getCategoryStyle(product.category).emoji}
+          </span>
         </div>
 
         {/* Информация */}
@@ -102,12 +109,18 @@ export default function ProductPage() {
               <ShoppingCart size={18} />
               Добавить в корзину
             </button>
+            <button
+              onClick={() => toggle(product.id)}
+              className="p-3 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+            >
+              <Heart size={20} className={has(product.id) ? 'fill-red-500 text-red-500' : 'text-gray-400'} />
+            </button>
           </div>
 
           {/* Мета */}
           <div className="space-y-2 text-sm text-gray-600 mb-6">
             <p>✅ В наличии, отправка сегодня</p>
-            <p>🛡️ Сертификаты: {product.certifications.join(', ')}</p>
+            <p>🛡️ Сертификаты: <span className="text-secondary-600 font-medium">{product.certifications.join(', ')}</span></p>
             <p>⏰ Срок годности: {product.shelfLife}</p>
           </div>
 
@@ -118,6 +131,7 @@ export default function ProductPage() {
                 { key: 'description', label: 'Описание' },
                 { key: 'nutrition', label: 'Состав и БЖУ' },
                 { key: 'storage', label: 'Хранение' },
+                { key: 'reviews', label: `Отзывы (${product.reviewCount})` },
               ] as const).map((tab) => (
                 <button
                   key={tab.key}
@@ -143,8 +157,28 @@ export default function ProductPage() {
                 </div>
               )}
               {activeTab === 'storage' && <p>{product.storage}</p>}
+              {activeTab === 'reviews' && (
+                <ReviewList
+                  productId={product.id}
+                  productRating={product.rating}
+                  productReviewCount={product.reviewCount}
+                />
+              )}
             </div>
           </div>
+        </div>
+      </div>
+
+      {/* Похожие товары */}
+      <div className="mt-16">
+        <h2 className="text-2xl font-serif font-bold text-gray-800 mb-6">Похожие товары</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {products
+            .filter((p) => p.category === product.category && p.id !== product.id)
+            .slice(0, 4)
+            .map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
         </div>
       </div>
     </div>

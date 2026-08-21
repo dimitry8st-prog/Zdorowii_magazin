@@ -3,16 +3,20 @@
 import Link from 'next/link';
 import { Minus, Plus, Trash2, ArrowRight } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
+import { getCategoryStyle } from '@/lib/categoryEmoji';
+import PromoInput from '@/components/PromoInput';
 
 const FREE_DELIVERY_THRESHOLD = 3000;
 const DELIVERY_COST = 300;
 
 export default function CartPage() {
-  const { items, updateQuantity, removeItem, getTotal } = useCartStore();
+  const { items, updateQuantity, removeItem, getSubtotal, getDiscount, getTotal, promo } = useCartStore();
+  const subtotal = getSubtotal();
+  const discount = getDiscount();
   const total = getTotal();
-  const deliveryCost = total >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_COST;
+  const deliveryCost = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_COST;
   const totalWithDelivery = total + deliveryCost;
-  const remaining = FREE_DELIVERY_THRESHOLD - total;
+  const remaining = FREE_DELIVERY_THRESHOLD - subtotal;
 
   if (items.length === 0) {
     return (
@@ -35,8 +39,10 @@ export default function CartPage() {
         <div className="flex-1 space-y-4">
           {items.map((item) => (
             <div key={item.product.id} className="card p-4 flex gap-4">
-              <div className="w-20 h-20 bg-gray-50 rounded-lg flex items-center justify-center text-gray-300 text-2xl font-serif shrink-0">
-                {item.product.name.charAt(0)}
+              <div className={`w-20 h-20 rounded-lg overflow-hidden bg-gradient-to-br ${getCategoryStyle(item.product.category).bg} flex items-center justify-center shrink-0`}>
+                <span className="text-3xl select-none">
+                  {getCategoryStyle(item.product.category).emoji}
+                </span>
               </div>
               <div className="flex-1 min-w-0">
                 <Link href={`/product/${item.product.slug}`} className="font-medium text-gray-800 hover:text-primary-600 line-clamp-1">
@@ -87,8 +93,14 @@ export default function CartPage() {
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-500">Товары ({items.length})</span>
-                <span>{total} ₽</span>
+                <span>{subtotal} ₽</span>
               </div>
+              {promo && (
+                <div className="flex justify-between text-secondary-600">
+                  <span>{promo.label}</span>
+                  <span>-{discount} ₽</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-gray-500">Доставка</span>
                 <span>{deliveryCost === 0 ? 'Бесплатно' : `${deliveryCost} ₽`}</span>
@@ -97,6 +109,9 @@ export default function CartPage() {
                 <span>К оплате</span>
                 <span>{totalWithDelivery} ₽</span>
               </div>
+            </div>
+            <div className="mt-4">
+              <PromoInput />
             </div>
             <Link href="/checkout" className="btn-primary w-full mt-6 flex items-center justify-center gap-2">
               Оформить заказ <ArrowRight size={16} />

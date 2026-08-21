@@ -2,11 +2,16 @@
 
 import { useState } from 'react';
 import { User, Package, Heart, Settings } from 'lucide-react';
+import { useFavoritesStore } from '@/store/favoritesStore';
+import { products } from '@/data/products';
+import ProductCard from '@/components/ProductCard';
 
 type Tab = 'orders' | 'profile' | 'favorites' | 'settings';
 
 export default function AccountPage() {
   const [activeTab, setActiveTab] = useState<Tab>('orders');
+  const { ids } = useFavoritesStore();
+  const favProducts = products.filter((p) => ids.includes(p.id));
 
   const tabs = [
     { key: 'orders' as const, label: 'Заказы', icon: Package },
@@ -75,9 +80,19 @@ export default function AccountPage() {
           )}
 
           {activeTab === 'favorites' && (
-            <div className="card p-6">
-              <h2 className="text-lg font-semibold mb-4">Избранное</h2>
-              <p className="text-gray-500">Список избранного пуст.</p>
+            <div>
+              <h2 className="text-lg font-semibold mb-4">Избранное ({favProducts.length})</h2>
+              {favProducts.length === 0 ? (
+                <div className="card p-6">
+                  <p className="text-gray-500">Список избранного пуст.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {favProducts.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              )}
             </div>
           )}
 

@@ -44,8 +44,8 @@ export default function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
             {advantages.map((a) => (
               <div key={a.title} className="text-center">
-                <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mx-auto mb-3">
-                  <a.icon size={24} className="text-primary-600" />
+                <div className="w-12 h-12 bg-secondary-50 rounded-xl flex items-center justify-center mx-auto mb-3">
+                  <a.icon size={24} className="text-secondary-600" />
                 </div>
                 <h3 className="font-semibold text-gray-800 mb-1">{a.title}</h3>
                 <p className="text-sm text-gray-500">{a.desc}</p>
@@ -98,15 +98,15 @@ export default function HomePage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-primary-600">
+      <section className="py-16 bg-accent-600">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl md:text-3xl font-serif font-bold text-white mb-4">
             Готовы начать здоровый образ жизни?
           </h2>
-          <p className="text-primary-100 mb-6">
+          <p className="text-accent-100 mb-6">
             Первый заказ со скидкой 15% по промокоду <strong>HEALTHY15</strong>
           </p>
-          <Link href="/catalog" className="btn-primary bg-white text-primary-600 hover:bg-gray-100">
+          <Link href="/catalog" className="btn-primary bg-white text-accent-600 hover:bg-gray-100">
             Сделать первый заказ
           </Link>
         </div>
