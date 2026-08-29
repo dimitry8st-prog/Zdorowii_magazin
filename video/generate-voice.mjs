@@ -13,10 +13,13 @@ const tmpWav = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'biobalance-voice
 fs.writeFileSync(tmpWav, Buffer.from(wav));
 
 const mp3 = fileURLToPath(new URL('../public/video/voiceover.mp3', import.meta.url));
+const tmpMp3 = path.join(path.dirname(mp3), '.voiceover.tmp.mp3');
 try {
-  execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', tmpWav, '-codec:a', 'libmp3lame', '-b:a', '192k', mp3], {stdio: 'inherit'});
+  execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', '-i', tmpWav, '-codec:a', 'libmp3lame', '-b:a', '192k', tmpMp3], {stdio: 'inherit'});
+  fs.renameSync(tmpMp3, mp3);
 } finally {
   fs.rmSync(path.dirname(tmpWav), {recursive: true, force: true});
+  fs.rmSync(tmpMp3, {force: true});
 }
 
 console.log(`Created ${mp3}`);
