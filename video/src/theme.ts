@@ -1,13 +1,13 @@
 export const colors = {
-  navy: "#123B6D",
-  orange: "#F47C20",
-  green: "#2E9B63",
-  greenSoft: "#E8F6EE",
-  canvas: "#F7F9FC",
+  green: "#4CAF50",
+  greenDeep: "#388E3C",
+  greenSoft: "#E8F5E9",
+  canvas: "#F5F7F6",
   ink: "#1F2937",
   muted: "#6B7280",
   paper: "#FFFFFF",
   line: "#E5E7EB",
+  shadow: "rgba(31, 41, 55, 0.08)",
 };
 
 export type LayoutMode = "landscape" | "portrait";
@@ -23,6 +23,13 @@ export const scenes = {
   purchase: {from: 14, duration: 6},
   trust: {from: 20, duration: 4},
   cta: {from: 24, duration: 6},
+};
+
+export const safe = {
+  portraitTop: 186,
+  portraitBottom: 186,
+  landscapeTop: 48,
+  landscapeBottom: 56,
 };
 
 export const toFrames = (seconds: number) => Math.round(seconds * fps);

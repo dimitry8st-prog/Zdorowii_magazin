@@ -1,4 +1,4 @@
-/** Only facts from src/data/products.ts. GF mark = certifications includes «без глютена». */
+/** Only facts copied from src/data/products.ts. GF mark = certifications includes «без глютена». */
 
 export const featured = {
   id: "3",
@@ -12,42 +12,33 @@ export const featured = {
   allergens: [] as string[],
   certifications: ["organic", "без глютена", "без лактозы"],
   glutenFree: true,
+  allergen: undefined as string | undefined,
   shelfLife: "18 месяцев",
   storage: "при температуре до +25°C",
-  rating: 4.9,
-  reviewCount: 234,
 };
 
 export const glutenFreeCatalog = [
   featured,
   {
+    id: "6",
     name: "Коллаген пептиды",
     price: 1890,
     weight: "300 г",
     emoji: "💊",
     glutenFree: true,
+    allergen: undefined as string | undefined,
     certifications: ["без ГМО", "без глютена"],
   },
 ];
 
 export const otherCatalog = [
-  {name: "Мюсли с ягодами", price: 380, emoji: "🫐", glutenFree: false, allergen: "глютен"},
-  {name: "Овсяное молоко", price: 180, emoji: "🥛", glutenFree: false, allergen: "глютен"},
+  {id: "2", name: "Мюсли с ягодами", price: 380, weight: "350 г", emoji: "🫐", glutenFree: false, allergen: "глютен"},
+  {id: "8", name: "Овсяное молоко", price: 180, weight: "1 л", emoji: "🥛", glutenFree: false, allergen: "глютен"},
 ];
 
-export const promo = {
-  code: "HEALTHY15",
-  label: "Скидка 15%",
-  firstOrder: "Скидка 15% на первый заказ",
-};
-
-export const noiseLabels = [
-  "пшеничная мука",
-  "солод",
-  "глютен?",
-  "ячмень",
-  "овсяные хлопья",
-  "E1400",
-  "модифицированный крахмал",
-  "следы пшеницы",
+export const noisyShelf = [
+  {name: "Мюсли с ягодами", emoji: "🫐", mark: "аллерген: глютен"},
+  {name: "Овсяное молоко", emoji: "🥛", mark: "аллерген: глютен"},
+  {name: "Миндальная паста", emoji: "🥜", mark: "аллерген: орехи"},
+  {name: "Органическая гречка", emoji: "🌾", mark: "organic"},
 ];

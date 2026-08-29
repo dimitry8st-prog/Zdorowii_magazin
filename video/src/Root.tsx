@@ -1,17 +1,11 @@
 import React from "react";
 import {Composition} from "remotion";
 import {loadFont as loadInter} from "@remotion/google-fonts/Inter";
-import {loadFont as loadSerif} from "@remotion/google-fonts/PTSerif";
 import {LandscapePromo, PortraitPromo} from "./Promo";
 import {durationInFrames, fps} from "./theme";
 
 loadInter("normal", {
   weights: ["600", "700", "800"],
-  subsets: ["cyrillic", "latin"],
-  ignoreTooManyRequestsWarning: true,
-});
-loadSerif("normal", {
-  weights: ["700"],
   subsets: ["cyrillic", "latin"],
   ignoreTooManyRequestsWarning: true,
 });
