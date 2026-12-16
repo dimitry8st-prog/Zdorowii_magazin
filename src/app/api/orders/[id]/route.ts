@@ -1,14 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: { id: string } }
-) {
-  // Mock: возвращаем статус заказа
-  return NextResponse.json({
-    id: params.id,
-    status: 'confirmed',
-    tracking: null,
-    estimatedDelivery: '2026-08-20',
-  });
+export function GET() {
+  return NextResponse.json(
+    { code: 'DEMO_ONLY', message: 'Заказы в демоверсии недоступны.' },
+    { status: 503, headers: { 'Cache-Control': 'no-store' } }
+  );
 }

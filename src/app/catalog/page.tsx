@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import { products } from '@/data/products';
 import { FilterState } from '@/types';
 import ProductCard from '@/components/ProductCard';
@@ -9,20 +9,19 @@ import FilterSidebar from '@/components/FilterSidebar';
 const ITEMS_PER_PAGE = 6;
 
 export default function CatalogPage() {
-  const [filters, setFilters] = useState<FilterState>({
+  const [filters, updateFilters] = useState<FilterState>({
     categories: [],
     features: [],
     priceRange: { min: 0, max: 10000 },
     sort: 'popular',
   });
 
-  const [search, setSearch] = useState('');
+  const [search, updateSearch] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
 
   // Сброс на страницу 1 при изменении фильтров
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [filters, search]);
+  function setFilters(next: FilterState) { updateFilters(next); setCurrentPage(1); }
+  function setSearch(next: string) { updateSearch(next); setCurrentPage(1); }
 
   const filtered = useMemo(() => {
     let result = [...products];

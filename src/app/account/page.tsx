@@ -60,22 +60,22 @@ export default function AccountPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Имя</label>
-                  <input className="input-field" placeholder="Ваше имя" />
+                  <input disabled className="input-field" placeholder="Ваше имя" />
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Телефон</label>
-                  <input className="input-field" placeholder="+7 (999) 123-45-67" />
+                  <input disabled className="input-field" placeholder="+7 (999) 123-45-67" />
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Email</label>
-                  <input className="input-field" type="email" placeholder="email@example.com" />
+                  <input disabled className="input-field" type="email" placeholder="email@example.com" />
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Город</label>
-                  <input className="input-field" placeholder="Москва" />
+                  <input disabled className="input-field" placeholder="Москва" />
                 </div>
               </div>
-              <button className="btn-primary mt-6">Сохранить</button>
+              <button disabled className="btn-primary mt-6">Сохранить</button>
             </div>
           )}
 
@@ -102,14 +102,14 @@ export default function AccountPage() {
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Новый пароль</label>
-                  <input className="input-field" type="password" placeholder="••••••••" />
+                  <input disabled className="input-field" type="password" placeholder="••••••••" />
                 </div>
                 <div>
                   <label className="block text-sm text-gray-600 mb-1">Повторите пароль</label>
-                  <input className="input-field" type="password" placeholder="••••••••" />
+                  <input disabled className="input-field" type="password" placeholder="••••••••" />
                 </div>
               </div>
-              <button className="btn-primary mt-6">Изменить пароль</button>
+              <button disabled className="btn-primary mt-6">Изменить пароль</button>
             </div>
           )}
         </div>
