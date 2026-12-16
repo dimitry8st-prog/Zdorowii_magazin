@@ -3,10 +3,11 @@ import { products } from '@/data/products';
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { slug: string } }
+  { params }: { params: Promise<{ slug: string }> }
 ) {
+  const { slug } = await params;
   const product = products.find(
-    (p) => p.slug === params.slug || p.id === params.slug
+    (p) => p.slug === slug || p.id === slug
   );
 
   if (!product) {

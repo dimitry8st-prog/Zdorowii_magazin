@@ -17,6 +17,7 @@ export default function RootLayout({
     <html lang="ru">
       <body className="min-h-screen flex flex-col">
         <Header />
+        <p className="text-center text-sm py-2 bg-amber-50">Демо магазина. Товары и цены приведены для примера. Заказы отключены.</p>
         <main className="flex-1">{children}</main>
         <Footer />
       </body>
